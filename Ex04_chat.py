@@ -13,7 +13,9 @@ tela = pygame.display.set_mode(tamanho)
 pygame.display.set_caption("JOGO DA RAQUETE")
 velocidade = 7
 x,y, raio = largura // 2 , altura // 2, 15
-vel_x, vel_y = random.choice(-4, 4), random.choice(-4, 4)
+vel_x = -4
+vel_y = 4 * (random.choice([-1,1]))
+pontos = 0
 
 rodando = True
 
@@ -22,19 +24,33 @@ while rodando:
         if evento.type == pygame.QUIT: rodando = False
     
     teclas = pygame.key.get_pressed()
-    if teclas[pygame.K_UP] and raquete_esquerda.top > 0:
+    if teclas[pygame.K_w] and raquete_esquerda.top > 0:
         raquete_esquerda.y -= velocidade
-    if teclas[pygame.K_DOWN] and raquete_esquerda.bottom < altura:
+    if teclas[pygame.K_s] and raquete_esquerda.bottom < altura:
         raquete_esquerda.y += velocidade
     
     x += vel_x
     y += vel_y
     
-    if x + raio > largura:
+    if x + raio >= largura:
+        x = largura - raio
         vel_x *= -1
-    if y + raio > altura or y - raio < 0 :
-        y = altura // 2
-        x = largura // 2
+        vel_x += 1 if vel_x > 0 else -1
+        
+    if y - raio <= 0:
+        y = raio
+        vel_y *= -1
+        vel_y += 1 if vel_y > 0 else -1
+
+    elif y + raio >= altura:
+        y = altura - raio
+        vel_y *= -1
+        vel_y += 1 if vel_y > 0 else -1
+
+    if raquete_esquerda.collidepoint(x,y):
+        vel_x *= -1
+        bola_cor = ((random.randint(0,255)),(random.randint(0,255)),(random.randint(0,255)))
+        velocidade += 1
 
     tela.fill(fundo)
     pygame.draw.rect(tela, raquete_cor, raquete_esquerda, border_radius=8)
